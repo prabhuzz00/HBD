@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>for-her.ts — 60 Languages Portrait</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #0d0905;
+      color: #f5e6cc;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* 9:16 Reel Stage */
+    #stage {
+      position: relative;
+      width: min(100vw, 56.25vh);
+      height: 100vh;
+      background: radial-gradient(circle at center, #1d140a 0%, #090603 100%);
+      overflow: hidden;
+      box-shadow: 0 0 50px rgba(0, 0, 0, 0.9);
+    }
+
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Top Story Header */
+    #topHeader {
+      position: absolute;
+      top: 5.5%;
+      width: 100%;
+      text-align: center;
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: clamp(18px, 3.2vh, 26px);
+      color: #f7ead2;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95), 0 0 20px rgba(255, 200, 110, 0.45);
+      z-index: 5;
+      pointer-events: none;
+      transition: opacity 0.6s ease;
+    }
+
+    /* Language Pill on Hover */
+    #langPill {
+      position: absolute;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: rgba(20, 14, 8, 0.85);
+      border: 1px solid rgba(255, 210, 140, 0.5);
+      color: #ffdf9e;
+      font-size: 12px;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate(-50%, -140%);
+      transition: opacity 0.2s ease;
+      z-index: 8;
+      box-shadow: 0 0 15px rgba(255, 190, 90, 0.35);
+    }
+
+    /* Middle Reel Caption */
+    #midCaption {
+      position: absolute;
+      bottom: 28.5%;
+      width: 100%;
+      text-align: center;
+      font-weight: 700;
+      font-size: clamp(13px, 2.1vh, 17px);
+      line-height: 1.35;
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+      z-index: 6;
+      pointer-events: none;
+      padding: 0 16px;
+    }
+
+    /* Code Editor Card (for-her.ts) */
+    #editorCard {
+      position: absolute;
+      bottom: 6.5%;
+      left: 5%;
+      right: 5%;
+      height: 20%;
+      background: rgba(24, 18, 12, 0.94);
+      border: 1px solid rgba(255, 205, 130, 0.22);
+      border-radius: 12px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.85);
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      font-family: "Fira Code", "Courier New", monospace;
+    }
+
+    #editorHeader {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 12px;
+      background: rgba(36, 27, 18, 0.95);
+      border-bottom: 1px solid rgba(255, 205, 130, 0.14);
+      font-size: 11px;
+      color: #bfa988;
+    }
+
+    #codeBody {
+      padding: 8px 12px;
+      font-size: clamp(10.5px, 1.55vh, 13px);
+      line-height: 1.48;
+      color: #e6d5b8;
+      overflow: hidden;
+    }
+
+    .line-num {
+      display: inline-block;
+      width: 16px;
+      color: #6e5c44;
+      user-select: none;
+    }
+    .fn { color: #f6c177; }
+    .str { color: #a3be8c; }
+    .kw { color: #eb6f92; }
+    .num { color: #9ccfd8; }
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 13px;
+      background: #ffcf75;
+      vertical-align: middle;
+      animation: blink 0.8s infinite;
+    }
+    @keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+    /* Upload Overlay */
+    #overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 7, 4, 0.95);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 28px;
+      text-align: center;
+      transition: opacity 0.6s ease;
+    }
+    #overlay.hidden { opacity: 0; pointer-events: none; }
+    #overlay h2 {
+      font-family: Georgia, serif;
+      font-style: italic;
+      font-weight: normal;
+      font-size: 1.6rem;
+      color: #ffdf9e;
+    }
+    #overlay p {
+      font-size: 0.9rem;
+      color: #bfa988;
+      line-height: 1.5;
+    }
+    .upload-btn {
+      padding: 14px 30px;
+      border-radius: 50px;
+      border: 1.5px solid #ffcf75;
+      background: rgba(255, 207, 117, 0.15);
+      color: #fff5e0;
+      font-size: 1rem;
+      cursor: pointer;
+      box-shadow: 0 0 25px rgba(255, 195, 90, 0.35);
+      transition: transform 0.2s, background 0.2s;
+    }
+    .upload-btn:hover {
+      transform: scale(1.04);
+      background: rgba(255, 207, 117, 0.3);
+    }
+    input[type="file"] { display: none; }
+
+    #replayBtn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      z-index: 10;
+      padding: 5px 12px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 207, 117, 0.35);
+      background: rgba(15, 10, 5, 0.7);
+      color: #e6d5b8;
+      font-size: 11px;
+      cursor: pointer;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <div id="overlay">
+      <h2>one love, every language</h2>
+      <p>Choose a portrait photo to generate the 60-language typographic zoom-out reel.</p>
+      <label class="upload-btn" for="photoInput">Select Portrait Photo</label>
+      <input type="file" id="photoInput" accept="image/*" />
+    </div>
+
+    <button id="replayBtn">↻ Replay</button>
+    <div id="topHeader">before 2026 ends,<br>he sent me this</div>
+    <div id="langPill">English</div>
+    <canvas id="canvas"></canvas>
+
+    <div id="midCaption">he wrote "i love you" in 60 languages<br>and it turned into me</div>
+
+    <div id="editorCard">
+      <div id="editorHeader">
+        <span>for-her.ts</span>
+        <span id="counterLabel">0 "I Love you's</span>
+      </div>
+      <div id="codeBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const languages = [
+      { lang: "English", text: "I love you" },
+      { lang: "Hindi", text: "मैं तुमसे प्यार करता हूँ" },
+      { lang: "French", text: "Je t'aime" },
+      { lang: "Spanish", text: "Te amo" },
+      { lang: "German", text: "Ich liebe dich" },
+      { lang: "Italian", text: "Ti amo" },
+      { lang: "Portuguese", text: "Eu te amo" },
+      { lang: "Russian", text: "Я люблю тебя" },
+      { lang: "Japanese", text: "愛してる" },
+      { lang: "Korean", text: "사랑해" },
+      { lang: "Mandarin", text: "我爱你" },
+      { lang: "Arabic", text: "أنا أحبك" },
+      { lang: "Greek", text: "Σ'αγαπώ" },
+      { lang: "Hebrew", text: "אני אוהב אותך" },
+      { lang: "Thai", text: "ฉันรักคุณ" },
+      { lang: "Swahili", text: "Nakupenda" },
+      { lang: "Hawaiian", text: "Aloha wau iā ʻoe" },
+      { lang: "Turkish", text: "Seni seviyorum" },
+      { lang: "Dutch", text: "Ik hou van jou" },
+      { lang: "Swedish", text: "Jag älskar dig" },
+      { lang: "Norwegian", text: "Jeg elsker deg" },
+      { lang: "Danish", text: "Jeg elsker dig" },
+      { lang: "Finnish", text: "Rakastan sinua" },
+      { lang: "Polish", text: "Kocham Cię" },
+      { lang: "Czech", text: "Miluji tě" },
+      { lang: "Hungarian", text: "Szeretlek" },
+      { lang: "Romanian", text: "Te iubesc" },
+      { lang: "Bulgarian", text: "Обичам те" },
+      { lang: "Croatian", text: "Volim te" },
+      { lang: "Filipino", text: "Mahal kita" },
+      { lang: "Vietnamese", text: "Anh yêu em" },
+      { lang: "Malay", text: "Saya cinta padamu" },
+      { lang: "Indonesian", text: "Aku cinta kamu" },
+      { lang: "Icelandic", text: "Ég elska þig" },
+      { lang: "Irish", text: "Tá grá agam duit" },
+      { lang: "Welsh", text: "Rwy'n dy garu di" },
+      { lang: "Afrikaans", text: "Ek het jou lief" },
+      { lang: "Esperanto", text: "Mi amas vin" },
+      { lang: "Lithuanian", text: "Aš tave myliu" },
+      { lang: "Latvian", text: "Es tevi mīlu" },
+      { lang: "Estonian", text: "Ma armastan sind" },
+      { lang: "Slovak", text: "Ľúbim ťa" },
+      { lang: "Slovenian", text: "Ljubim te" },
+      { lang: "Ukrainian", text: "Я тебе кохаю" },
+      { lang: "Persian", text: "دوستت دارم" },
+      { lang: "Urdu", text: "میں تم سے پیار کرتا ہوں" },
+      { lang: "Bengali", text: "আমি তোমাকে ভালোবাসি" },
+      { lang: "Tamil", text: "நான் உன்னை காதலிக்கிறேன்" },
+      { lang: "Telugu", text: "నేను నిన్ను ప్రేమిస్తున్నాను" },
+      { lang: "Marathi", text: "मी तुझ्यावर प्रेम करतो" },
+      { lang: "Gujarati", text: "હું તને પ્રેમ કરું છું" },
+      { lang: "Punjabi", text: "ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ" },
+      { lang: "Kannada", text: "ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ" },
+      { lang: "Malayalam", text: "ഞാൻ നിന്നെ സ്നേഹിക്കുന്നു" },
+      { lang: "Odia", text: "ମୁଁ ତୁମକୁ ଭଲପାଏ" },
+      { lang: "Assamese", text: "মই তোমাক ভাল পাওঁ" },
+      { lang: "Nepali", text: "म तिमीलाई माया गर्छु" },
+      { lang: "Sinhala", text: "මම ඔයාට ආදරෙයි" },
+      { lang: "Albanian", text: "Të dua" },
+      { lang: "Armenian", text: "Ես քեզ սիրում եմ" }
+    ];
+
+    const codeLines = [
+      { raw: "type('I love you')", html: `<span class="fn">type</span>(<span class="str">'I love you'</span>)` },
+      { raw: "const words = inEveryLanguage(60)", html: `<span class="kw">const</span> words = <span class="fn">inEveryLanguage</span>(<span class="num">60</span>)` },
+      { raw: "camera.pullOut({ slowly: true })", html: `camera.<span class="fn">pullOut</span>({ slowly: <span class="kw">true</span> })` },
+      { raw: "words.turnInto(herPhoto)", html: `words.<span class="fn">turnInto</span>(herPhoto)` },
+      { raw: "touch(eyes, smile, pearl).glow()", html: `<span class="fn">touch</span>(eyes, smile, pearl).<span class="fn">glow</span>()` },
+      { raw: "send(herLink)", html: `<span class="fn">send</span>(herLink)` }
+    ];
+
+    const stage = document.getElementById("stage");
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    const topHeader = document.getElementById("topHeader");
+    const codeBody = document.getElementById("codeBody");
+    const counterLabel = document.getElementById("counterLabel");
+    const langPill = document.getElementById("langPill");
+
+    let W, H, offCanvas, offCtx, grid = [], startTime = 0, running = false;
+    let pointer = { x: -999, y: -999, active: false };
+
+    function resize() {
+      const rect = stage.getBoundingClientRect();
+      W = canvas.width = rect.width;
+      H = canvas.height = rect.height;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    function buildPortrait(img) {
+      // High-density typographic rows matching the viral aesthetic
+      const rows = 96;
+      const cols = 16;
+      const lumCanvas = document.createElement("canvas");
+      const lctx = lumCanvas.getContext("2d");
+      lumCanvas.width = cols * 4;
+      lumCanvas.height = rows;
+
+      // Center-crop image to upper portrait area (above the code card)
+      const targetAspect = (W) / (H * 0.72);
+      const imgAspect = img.width / img.height;
+      let sx = 0, sy = 0, sw = img.width, sh = img.height;
+      if (imgAspect > targetAspect) {
+        sw = img.height * targetAspect;
+        sx = (img.width - sw) / 2;
+      } else {
+        sh = img.width / targetAspect;
+        sy = (img.height - sh) * 0.25;
+      }
+      lctx.drawImage(img, sx, sy, sw, sh, 0, 0, lumCanvas.width, lumCanvas.height);
+      const pixels = lctx.getImageData(0, 0, lumCanvas.width, lumCanvas.height).data;
+
+      // Pre-render the ultra-crisp 14,442-word portrait onto an offscreen canvas for smooth 60fps camera zoom
+      offCanvas = document.createElement("canvas");
+      offCanvas.width = W * 2;
+      offCanvas.height = H * 2;
+      offCtx = offCanvas.getContext("2d");
+      offCtx.scale(2, 2);
+
+      offCtx.fillStyle = "#0b0704";
+      offCtx.fillRect(0, 0, W, H);
+
+      grid = [];
+      const portraitH = H * 0.72;
+      const rowH = portraitH / rows;
+      let langIdx = 0;
+
+      for (let r = 0; r < rows; r++) {
+        let cursorX = -((r % 3) * 18);
+        const y = r * rowH + rowH * 0.8;
+
+        while (cursorX < W + 40) {
+          const item = languages[langIdx % languages.length];
+          langIdx++;
+
+          const sampleX = Math.max(0, Math.min(lumCanvas.width - 1, Math.floor((cursorX / W) * lumCanvas.width)));
+          const pIdx = (r * lumCanvas.width + sampleX) * 4;
+          const lum = (0.299 * pixels[pIdx] + 0.587 * pixels[pIdx + 1] + 0.114 * pixels[pIdx + 2]) / 255;
+
+          // Contrast curve for dramatic warm sepia/gold portrait shading
+          const boosted = Math.pow(lum, 1.15);
+          const alpha = 0.08 + boosted * 0.92;
+          const red = Math.round(140 + boosted * 115);
+          const green = Math.round(95 + boosted * 125);
+          const blue = Math.round(55 + boosted * 95);
+
+          offCtx.font = `600 ${Math.max(6.2, rowH * 0.88)}px Georgia, serif`;
+          offCtx.fillStyle = `rgba(${red}, ${green}, ${blue}, ${alpha})`;
+          if (boosted > 0.65) {
+            offCtx.shadowColor = `rgba(255, 210, 130, ${boosted * 0.6})`;
+            offCtx.shadowBlur = 4;
+          } else {
+            offCtx.shadowBlur = 0;
+          }
+
+          offCtx.fillText(item.text, cursorX, y);
+          const w = offCtx.measureText(item.text + " ").width;
+
+          grid.push({
+            x: cursorX,
+            y: y,
+            w: w,
+            h: rowH,
+            text: item.text,
+            lang: item.lang,
+            lum: boosted
+          });
+
+          cursorX += w;
+        }
+      }
+    }
+
+    function updateCodeUI(elapsed) {
+      // Total timeline ~14 seconds matching the reel
+      const progress = Math.min(1, elapsed / 13.5);
+      const count = Math.floor(progress * 14442);
+      counterLabel.textContent = `${count.toLocaleString()} "I Love you's`;
+
+      // Update top header story captions
+      if (elapsed < 1.3) {
+        topHeader.innerHTML = "before 2026 ends,<br>he sent me this";
+      } else if (elapsed < 5.2) {
+        topHeader.innerHTML = "one love, every language";
+      } else {
+        topHeader.innerHTML = "until it became you";
+      }
+
+      // Typewriter lines
+      const totalChars = codeLines.reduce((acc, l) => acc + l.raw.length, 0);
+      let charsToShow = Math.floor(Math.min(1, elapsed / 12.5) * totalChars);
+
+      let htmlOut = "";
+      for (let i = 0; i < codeLines.length; i++) {
+        const line = codeLines[i];
+        if (charsToShow <= 0) break;
+        if (charsToShow >= line.raw.length) {
+          htmlOut += `<div><span class="line-num">${i + 1}</span> ${line.html}</div>`;
+          charsToShow -= line.raw.length;
+        } else {
+          const partial = line.raw.slice(0, charsToShow);
+          htmlOut += `<div><span class="line-num">${i + 1}</span> ${partial}<span class="cursor"></span></div>`;
+          charsToShow = 0;
+        }
+      }
+      codeBody.innerHTML = htmlOut;
+    }
+
+    function render(now) {
+      if (!running) return;
+      const elapsed = (now - startTime) / 1000;
+      updateCodeUI(elapsed);
+
+      ctx.fillStyle = "#0b0704";
+      ctx.fillRect(0, 0, W, H);
+
+      // Camera zoom curve: starts macro close-up on "I love you" (0-1.4s), then smoothly pulls out (1.4-6.0s)
+      let zoom = 1;
+      if (elapsed < 1.2) {
+        zoom = 5.2;
+      } else if (elapsed < 6.2) {
+        const t = (elapsed - 1.2) / 5.0;
+        const ease = 1 - Math.pow(1 - t, 3);
+        zoom = 5.2 - ease * 4.2;
+      }
+
+      ctx.save();
+      const focusX = W * 0.5;
+      const focusY = H * 0.34;
+      ctx.translate(focusX, focusY);
+      ctx.scale(zoom, zoom);
+      ctx.translate(-focusX, -focusY);
+
+      if (offCanvas) {
+        ctx.drawImage(offCanvas, 0, 0, W, H);
+      }
+
+      // Opening glowing "I love you" hero text overlay that dissolves as camera pulls back
+      if (elapsed < 2.2) {
+        const fade = elapsed < 1.1 ? 1 : Math.max(0, 1 - (elapsed - 1.1) / 1.1);
+        ctx.save();
+        ctx.font = `bold 11px Georgia, serif`;
+        ctx.textAlign = "center";
+        ctx.fillStyle = `rgba(255, 240, 200, ${fade})`;
+        ctx.shadowColor = `rgba(255, 195, 95, ${fade})`;
+        ctx.shadowBlur = 10;
+        ctx.fillText("I love you", focusX, focusY + 4);
+        ctx.restore();
+      }
+
+      ctx.restore();
+
+      // Interactive hover/touch spotlight effect (active once zoomed out)
+      if (zoom <= 1.05 && pointer.active) {
+        const grad = ctx.createRadialGradient(pointer.x, pointer.y, 4, pointer.x, pointer.y, 58);
+        grad.addColorStop(0, "rgba(255, 130, 130, 0.38)");
+        grad.addColorStop(0.5, "rgba(255, 210, 130, 0.22)");
+        grad.addColorStop(1, "rgba(255, 210, 130, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(pointer.x, pointer.y, 58, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Draw glowing cursor ring
+        ctx.strokeStyle = "rgba(255, 235, 195, 0.75)";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(pointer.x, pointer.y, 10, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Find hovered language word
+        const hit = grid.find(g =>
+          pointer.x >= g.x && pointer.x <= g.x + g.w &&
+          pointer.y >= g.y - g.h && pointer.y <= g.y + 2
+        );
+        if (hit) {
+          langPill.textContent = hit.lang;
+          langPill.style.left = `${pointer.x}px`;
+          langPill.style.top = `${pointer.y}px`;
+          langPill.style.opacity = 1;
+        }
+      } else {
+        langPill.style.opacity = 0;
+      }
+
+      requestAnimationFrame(render);
+    }
+
+    function updatePointer(e) {
+      const rect = stage.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      pointer.x = clientX - rect.left;
+      pointer.y = clientY - rect.top;
+      pointer.active = true;
+    }
+
+    stage.addEventListener("mousemove", updatePointer);
+    stage.addEventListener("touchmove", updatePointer, { passive: true });
+    stage.addEventListener("touchstart", updatePointer, { passive: true });
+    stage.addEventListener("mouseleave", () => { pointer.active = false; });
+
+    document.getElementById("photoInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          buildPortrait(img);
+          document.getElementById("overlay").classList.add("hidden");
+          document.getElementById("replayBtn").style.display = "block";
+          startTime = performance.now();
+          running = true;
+          requestAnimationFrame(render);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    document.getElementById("replayBtn").addEventListener("click", () => {
+      startTime = performance.now();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+@font-face {
+  font-family: "Fredoka";
+  src: url("/fonts/Fredoka-Medium.ttf") format("truetype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Fredoka";
+  src: url("/fonts/Fredoka-SemiBold.ttf") format("truetype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Serif";
+  src: url("/fonts/NotoSerif-Italic.ttf") format("truetype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Noto Serif";
+  src: url("/fonts/NotoSerif-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+  background: #120b09;
+  color: #fff6ea;
+  overflow: hidden;
+}
+
+body {
+  font-family: "Noto Serif", Georgia, "Times New Roman", serif;
+}
+
+.lv-stage {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #120b09;
+}
+
+.lv-stage canvas {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.lv-line {
+  text-align: center;
+  text-wrap: balance;
+  text-shadow: 0 0 14px #120b09, 0 0 4px #120b09;
+  pointer-events: none;
+  inset-inline: 0;
+  background: linear-gradient(#120b09e6, #120b09b3 55%, #0000);
+  padding: max(1.6rem, env(safe-area-inset-top)) max(1.25rem, 50% - 10rem) 3.5rem;
+  font: italic 400 clamp(1.3rem, 5vw, 1.8rem) / 1.3 "Noto Serif", Georgia, "Times New Roman", serif;
+  position: absolute;
+  top: 0;
+  margin: 0;
+}
+
+.lv-tag {
+  font-family: Fredoka, "Noto Sans", system-ui, sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+  background: #261813e0;
+  border-radius: 999px;
+  padding: 0.3rem 0.9rem;
+  font-weight: 500;
+  transition: opacity 0.2s;
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  box-shadow: 0 0 0 1.5px #ffd6a8b3;
+  color: #fff6ea;
+}
+
+.lv-hint {
+  width: fit-content;
+  font-family: Fredoka, "Noto Sans", system-ui, sans-serif;
+  pointer-events: none;
+  opacity: 0;
+  inset-inline: 0;
+  background: #261813cc;
+  border-radius: 999px;
+  margin-inline: auto;
+  padding: 0.35rem 1rem;
+  font-weight: 500;
+  transition: opacity 1.2s;
+  position: absolute;
+  bottom: max(1.4rem, env(safe-area-inset-bottom));
+  color: #fff6ea;
+}
+
+.lv-hint[data-on="true"] {
+  opacity: 1;
+}
+
+.lv-failed {
+  text-align: center;
+  text-wrap: balance;
+  place-items: center;
+  padding: 2rem;
+  display: grid;
+  position: absolute;
+  inset: 0;
+  margin: 0;
+}
+
+.lv-failed[hidden] {
+  display: none;
+}
+
+.sr-only {
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  position: absolute;
+  overflow: hidden;
+}
+
+img,
+canvas {
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
